@@ -1,0 +1,10 @@
+HTTP/1.1 200 OK
+Date: Thu, 03 Dec 2026 01:41:07 GMT
+Server: gunicorn
+Content-Type: image/png
+Cache-Control: public, max-age=300
+Expires: Thu, 03 Dec 2026 01:46:07 GMT
+X-IEM-ServerID: iemvs41-dc.agron.iastate.edu
+Access-Control-Allow-Origin: *
+Transfer-Encoding: chunked
+

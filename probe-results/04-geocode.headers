@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+Date: Thu, 03 Dec 2026 01:41:03 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 7118
+Connection: keep-alive
+X-Encoding-Time: 0.0762939453125 ms
+cache-control: public, max-age=86400
+access-control-allow-origin: *
+access-control-allow-headers: accept, authorization, content-type, origin, x-requested-with
+access-control-allow-methods: GET, OPTIONS
+access-control-max-age: 600
+

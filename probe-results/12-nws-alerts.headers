@@ -1,0 +1,17 @@
+HTTP/2 200 
+server: nginx/1.28.3
+content-type: application/geo+json
+etag: W/"acb907de524c7a692b97b4e46042975d"
+access-control-allow-origin: *
+access-control-expose-headers: X-Correlation-Id, X-Request-Id, X-Server-Id
+x-request-id: 01a2398f-f86b-70de-bf69-456db362555d
+x-correlation-id: 89ff78c
+x-server-id: vm-bldr-api-ops-app16.ncep.noaa.gov
+cache-control: public, max-age=5, s-maxage=5
+expires: Thu, 03 Dec 2026 01:41:11 GMT
+date: Thu, 03 Dec 2026 01:41:06 GMT
+content-length: 233
+x-edge-request-id: d7166372
+vary: Accept,Feature-Flags,Accept-Language
+strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+

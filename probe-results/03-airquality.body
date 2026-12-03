@@ -1,0 +1,1 @@
+{"latitude":39.199997,"longitude":-78.2,"generationtime_ms":0.3154277801513672,"utc_offset_seconds":-18000,"timezone":"America/New_York","timezone_abbreviation":"GMT-5","elevation":229.0,"current_units":{"time":"unixtime","interval":"seconds","us_aqi":"USAQI","pm2_5":"μg/m³","ozone":"μg/m³"},"current":{"time":1796259600,"interval":3600,"us_aqi":53,"pm2_5":11.8,"ozone":24.0}}
