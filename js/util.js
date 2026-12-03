@@ -7,10 +7,7 @@
   W.CONFIG = {
     appName: "Skyline Almanac",
     defaultZip: "22601",
-    initialFavorites: [
-      { zip: "22601", label: "Winchester, VA" },
-      { zip: "20001", label: "Washington, DC" },
-    ],
+    // Starting favorites (Winchester and Washington, DC) are set in js/favorites.js.
     // Station series used for records and the long-term chart.
     // A location within `radiusKm` of a configured city uses that city's series.
     historyCities: [

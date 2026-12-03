@@ -9,10 +9,10 @@
     units: store.get("units", "us"),
     theme: store.get("theme", "system"),
     compact: store.get("compact", false),
-    favorites: store.get("favorites", null) || W.CONFIG.initialFavorites.slice(),
     loc: null, tz: null, gen: 0, ctrl: null, fc: null, aq: null, cachedAt: null,
   };
   const S = W.state;
+  const favs = WeatherFavorites.create({ onChange: (list, note) => { renderFavorites(); if (note) announce(note); } });
   C.hist.cities = store.get("histCities", ["winchester", "dc"]);
 
   /* ---------- Preferences ---------- */
@@ -52,29 +52,39 @@
   /* ---------- Favorites ---------- */
   function renderFavorites() {
     const sel = $("#fav-select");
-    const active = S.loc && S.loc.zip;
+    const list = favs.list();
+    const active = S.loc ? favs.idOf(S.loc) : "";
+    const isFav = !!S.loc && favs.has(S.loc);
     sel.innerHTML =
-      `<option value="">Favorite ZIPs…</option>` +
-      S.favorites.map((f) => `<option value="${esc(f.zip)}"${f.zip === active ? " selected" : ""}>${esc(f.zip)} · ${esc(f.label)}</option>`).join("");
+      `<option value="">Favorites…</option>` +
+      list.map((f) => {
+        const id = favs.idOf(f);
+        const label = f.zip ? `${f.zip} · ${placeLabel(f)}` : placeLabel(f);
+        return `<option value="${esc(id)}"${id === active && isFav ? " selected" : ""}>${esc(label)}</option>`;
+      }).join("");
     const btn = $("#fav-toggle");
-    const isFav = active && S.favorites.some((f) => f.zip === active);
     btn.disabled = !active;
-    btn.textContent = isFav ? "Remove ZIP" : "Save ZIP";
+    btn.textContent = isFav ? "Remove" : "Save";
     btn.setAttribute("aria-pressed", isFav ? "true" : "false");
-    btn.title = active ? (isFav ? `Remove ${active} from favorites` : `Save ${active} to favorites`) : "Favorites hold ZIP codes. Search by ZIP to save this place.";
-    $("#fav-chips").innerHTML = S.favorites
-      .map((f) => `<button type="button" class="chip${f.zip === active ? " chip-on" : ""}" data-zip="${esc(f.zip)}" aria-pressed="${f.zip === active}">${esc(f.label.split(",")[0])}</button>`)
+    btn.title = active ? (isFav ? `Remove ${placeLabel(S.loc)} from favorites` : `Save ${placeLabel(S.loc)} to favorites`) : "";
+    $("#fav-chips").innerHTML = list
+      .map((f) => {
+        const id = favs.idOf(f);
+        return `<button type="button" class="chip${id === active ? " chip-on" : ""}" data-fav="${esc(id)}" aria-pressed="${id === active}" title="${esc(placeLabel(f))}">${esc(f.name)}</button>`;
+      })
       .join("");
   }
+  function placeLabel(f) {
+    return [f.name, f.region].filter(Boolean).join(", ");
+  }
+  function openFavorite(id) {
+    const f = favs.find(id);
+    if (!f) return;
+    if (f.zip) go({ zip: f.zip });
+    else go({ kind: "place", lat: f.lat, lon: f.lon, name: f.name, region: f.region || "", country: f.country || "", countryCode: f.countryCode || "" });
+  }
   function toggleFavorite() {
-    const z = S.loc && S.loc.zip;
-    if (!z) return;
-    const i = S.favorites.findIndex((f) => f.zip === z);
-    if (i >= 0) S.favorites.splice(i, 1);
-    else S.favorites.push({ zip: z, label: `${S.loc.name}, ${S.loc.region}` });
-    store.set("favorites", S.favorites);
-    renderFavorites();
-    announce(i >= 0 ? `Removed ${z} from favorites.` : `Saved ${z} to favorites.`);
+    if (S.loc) favs.toggle(S.loc);
   }
   function announce(msg) {
     $("#live").textContent = msg;
@@ -255,11 +265,11 @@
   /* ---------- Wiring ---------- */
   function wire() {
     $("#search-form").addEventListener("submit", onSearch);
-    $("#fav-select").addEventListener("change", (e) => e.target.value && go({ zip: e.target.value }));
+    $("#fav-select").addEventListener("change", (e) => e.target.value && openFavorite(e.target.value));
     $("#fav-toggle").addEventListener("click", toggleFavorite);
     $("#fav-chips").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-zip]");
-      if (b) go({ zip: b.dataset.zip });
+      const b = e.target.closest("[data-fav]");
+      if (b) openFavorite(b.dataset.fav);
     });
     $$('input[name="units"]').forEach((r) =>
       r.addEventListener("change", () => {
